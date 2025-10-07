@@ -1,0 +1,190 @@
+/* pages/report/report.wxss - 学习战报页面样式 */
+
+/* 继承全局样式 */
+
+/* 页面特定样式 */
+.stats-cards {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 30px;
+}
+
+.stat-card {
+  flex: 1;
+  background-color: var(--surface-color);
+  border-radius: 8px;
+  padding: 20px;
+  margin: 0 5px;
+  text-align: center;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.stat-number {
+  font-size: 28px;
+  font-weight: bold;
+  color: var(--primary-color);
+  display: block;
+  margin-bottom: 8px;
+}
+
+.stat-label {
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.chart-container {
+  padding: 10px 0;
+  height: 220px;
+}
+
+.bar-chart {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  height: 100%;
+  padding: 0 10px;
+}
+
+.chart-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+
+.chart-bar {
+  width: 30px;
+  border-radius: 4px 4px 0 0;
+  margin-bottom: 10px;
+}
+
+.chart-label {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.chart-value {
+  position: absolute;
+  bottom: 30px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.category-stats {
+  padding: 10px 0;
+}
+
+.category-item {
+  display: flex;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.category-name {
+  width: 80px;
+  font-size: 14px;
+  color: var(--text-primary);
+}
+
+.category-bar {
+  flex: 1;
+  height: 20px;
+  background-color: #f0f0f0;
+  border-radius: 10px;
+  margin: 0 10px;
+  overflow: hidden;
+}
+
+.category-progress {
+  height: 100%;
+  transition: width 0.3s ease;
+}
+
+.category-count {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.recent-tasks,
+.exchange-history {
+  padding: 10px 0;
+}
+
+.recent-task-item,
+.exchange-item {
+  padding: 15px 0;
+  border-bottom: 1px solid #f0f0f0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.recent-task-item:last-child,
+.exchange-item:last-child {
+  border-bottom: none;
+}
+
+.task-info,
+.exchange-info {
+  flex: 1;
+}
+
+.task-name,
+.exchange-reward {
+  font-size: 16px;
+  color: var(--text-primary);
+  display: block;
+}
+
+.task-time,
+.exchange-time {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-top: 4px;
+  display: block;
+}
+
+.exchange-fragments {
+  font-size: 14px;
+  color: var(--error-color);
+  font-weight: 500;
+}
+
+.total-stats {
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+/* 折线图容器样式 */
+.line-chart {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* 空状态样式 */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  text-align: center;
+}
+
+.empty-icon {
+  font-size: 64px;
+  color: #ddd;
+  margin-bottom: 20px;
+}
+
+.empty-text {
+  font-size: 16px;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+}

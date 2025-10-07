@@ -1,0 +1,181 @@
+<!-- pages/index/index.wxml - 任务页面 -->
+
+<view class="page-container">
+  <!-- 顶部状态栏 -->
+  <view class="status-bar">
+    <view class="fragments-info">
+      <text>碎片: {{currentFragments}}</text>
+    </view>
+    <view class="current-task-info" wx:if="{{currentTask}}">
+      <text class="status-in-progress">进行中: {{currentTask.name}}</text>
+    </view>
+  </view>
+
+  <!-- 内容区域 -->
+  <view class="content-area">
+    <!-- 当前任务展示 -->
+    <view class="card" wx:if="{{currentTask}}">
+      <view class="subtitle">当前任务</view>
+      <view class="current-task-name">{{currentTask.name}}</view>
+      <view class="btn-group">
+        <button class="btn btn-secondary" bindtap="regenerateTask" disabled="{{isRolling || todayRolls >= maxDailyRolls}}">
+          重新生成 (今日剩余: {{maxDailyRolls - todayRolls}})
+        </button>
+        <button class="btn btn-primary" bindtap="completeTask" disabled="{{isRolling}}">
+          完成任务
+        </button>
+      </view>
+    </view>
+
+    <!-- 骰子区域 -->
+    <view class="dice-section" wx:else>
+      <view class="subtitle" wx:if="{{tasks.length >= 4}}">摇一摇，随机选择一个任务</view>
+      <view class="subtitle" wx:else>请至少添加4个任务</view>
+      
+      <view class="dice-container">
+        <view class="dice" style="transform: rotateX({{rotateX}}deg) rotateY({{rotateY}}deg);">
+          <view class="dice-face" style="transform: translateZ(75px);">🎯</view>
+          <view class="dice-face" style="transform: rotateY(180deg) translateZ(75px);">📚</view>
+          <view class="dice-face" style="transform: rotateX(90deg) translateZ(75px);">✏️</view>
+          <view class="dice-face" style="transform: rotateX(-90deg) translateZ(75px);">📝</view>
+          <view class="dice-face" style="transform: rotateY(-90deg) translateZ(75px);">🧠</view>
+          <view class="dice-face" style="transform: rotateY(90deg) translateZ(75px);">🎓</view>
+        </view>
+      </view>
+
+      <button class="btn btn-primary" bindtap="rollDice" disabled="{{isRolling || tasks.length < 4 || todayRolls >= maxDailyRolls}}">
+        {{isRolling ? '摇骰子中...' : '开始摇骰子'}}
+      </button>
+      <text class="tip-text" wx:if="{{todayRolls >= maxDailyRolls}}">今日摇骰子次数已用完，请明天再来</text>
+    </view>
+
+    <!-- 任务列表 -->
+    <view class="task-section">
+      <view class="subtitle">任务列表</view>
+      <view class="task-list">
+        <block wx:if="{{tasks.length > 0}}">
+          <view class="task-item" wx:for="{{tasks}}" wx:key="id">
+            <view class="task-info">
+              <view class="task-name">{{item.name}}</view>
+              <view class="task-category" wx:if="{{item.category}}">{{item.category}}</view>
+            </view>
+            <view class="task-actions">
+              <view class="task-status {{'status-' + item.status}}">{{statusMap[item.status]}}</view>
+              <button size="mini" bindtap="editTask" data-id="{{item.id}}">编辑</button>
+              <button size="mini" type="warn" bindtap="deleteTask" data-id="{{item.id}}">删除</button>
+            </view>
+          </view>
+        </block>
+        <view class="empty-state" wx:else>
+          <text class="empty-icon">📋</text>
+          <text class="empty-text">暂无任务</text>
+          <text class="empty-subtext">点击下方按钮添加任务</text>
+        </view>
+      </view>
+      
+      <!-- 添加任务按钮 -->
+      <button class="btn btn-secondary" bindtap="showAddTaskDialog">添加任务</button>
+    </view>
+  </view>
+
+  <!-- 添加/编辑任务弹窗 -->
+  <view class="dialog-mask" wx:if="{{showTaskDialog}}" bindtap="hideTaskDialog"></view>
+  <view class="dialog" wx:if="{{showTaskDialog}}" catchtap="stopPropagation">
+    <view class="dialog-title">{{editingTask ? '编辑任务' : '添加任务'}}</view>
+    <view class="form-group">
+      <text class="form-label">任务名称</text>
+      <input class="form-input" model:value="{{taskName}}" placeholder="请输入任务名称"/>
+    </view>
+    <view class="form-group">
+      <text class="form-label">分类标签（可选）</text>
+      <input class="form-input" model:value="{{taskCategory}}" placeholder="如：学习、阅读、运动等"/>
+    </view>
+    <view class="dialog-buttons">
+      <button class="btn btn-secondary" bindtap="hideTaskDialog">取消</button>
+      <button class="btn btn-primary" bindtap="saveTask">保存</button>
+    </view>
+  </view>
+
+  <!-- 自定义样式 -->
+  <style>
+    .current-task-name {
+      font-size: 24px;
+      font-weight: bold;
+      color: var(--text-primary);
+      margin: 20px 0;
+      text-align: center;
+    }
+    
+    .btn-group {
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .task-info {
+      flex: 1;
+    }
+    
+    .task-category {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+    
+    .task-actions {
+      display: flex;
+      align-items: center;
+    }
+    
+    .dice-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 30px;
+    }
+    
+    .tip-text {
+      text-align: center;
+      color: var(--text-secondary);
+      margin-top: 10px;
+      font-size: 14px;
+    }
+    
+    .dialog-mask {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: rgba(0, 0, 0, 0.5);
+      z-index: 999;
+    }
+    
+    .dialog {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background-color: white;
+      border-radius: 16px 16px 0 0;
+      padding: 20px;
+      z-index: 1000;
+    }
+    
+    .dialog-title {
+      font-size: 18px;
+      font-weight: bold;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    
+    .dialog-buttons {
+      display: flex;
+      margin-top: 20px;
+    }
+    
+    .dialog-buttons .btn {
+      flex: 1;
+      margin: 0 5px;
+    }
+  </style>
+</view>

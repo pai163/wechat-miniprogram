@@ -1,0 +1,272 @@
+<!-- pages/report/report.wxml - 学习战报页面 -->
+
+<view class="page-container">
+  <!-- 顶部状态栏 -->
+  <view class="status-bar">
+    <view class="total-stats">
+      <text>总完成任务: {{totalCompletedTasks}} | 总碎片: {{currentFragments}}</text>
+    </view>
+  </view>
+
+  <!-- 内容区域 -->
+  <view class="content-area">
+    <!-- 统计卡片区域 -->
+    <view class="stats-cards">
+      <view class="stat-card">
+        <text class="stat-number">{{todayStats.completedTasks}}</text>
+        <text class="stat-label">今日完成</text>
+      </view>
+      <view class="stat-card">
+        <text class="stat-number">{{todayStats.fragments}}</text>
+        <text class="stat-label">今日获得碎片</text>
+      </view>
+      <view class="stat-card">
+        <text class="stat-number">{{weekStats.completedTasks}}</text>
+        <text class="stat-label">本周完成</text>
+      </view>
+    </view>
+
+    <!-- 数据可视化区域 -->
+    <view class="card">
+      <view class="subtitle">任务完成趋势</view>
+      <view class="chart-container">
+        <!-- 本周任务完成柱状图 -->
+        <view class="bar-chart">
+          <block wx:for="{{weekTaskData}}" wx:key="day">
+            <view class="chart-item">
+              <view class="chart-bar" style="height: {{item.height}}%; background-color: {{item.color}};"></view>
+              <text class="chart-label">{{item.day}}</text>
+              <text class="chart-value">{{item.value}}</text>
+            </view>
+          </block>
+        </view>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="subtitle">碎片获取趋势</view>
+      <view class="chart-container">
+        <!-- 本周碎片获取折线图 -->
+        <view class="line-chart">
+          <canvas canvas-id="fragmentChart" style="width: 100%; height: 200px;"></canvas>
+        </view>
+      </view>
+    </view>
+
+    <!-- 任务分类统计 -->
+    <view class="card">
+      <view class="subtitle">任务分类统计</view>
+      <view class="category-stats">
+        <block wx:if="{{categoryStats.length > 0}}">
+          <view class="category-item" wx:for="{{categoryStats}}" wx:key="category">
+            <text class="category-name">{{item.category || '未分类'}}</text>
+            <view class="category-bar">
+              <view class="category-progress" style="width: {{item.percentage}}%; background-color: {{item.color}};"></view>
+            </view>
+            <text class="category-count">{{item.count}}</text>
+          </view>
+        </block>
+        <view class="empty-state" wx:else>
+          <text class="empty-icon">📊</text>
+          <text class="empty-text">暂无分类数据</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 最近完成的任务 -->
+    <view class="card">
+      <view class="subtitle">最近完成的任务</view>
+      <view class="recent-tasks">
+        <block wx:if="{{recentCompletedTasks.length > 0}}">
+          <view class="recent-task-item" wx:for="{{recentCompletedTasks}}" wx:key="id">
+            <view class="task-info">
+              <text class="task-name">{{item.name}}</text>
+              <text class="task-time">{{item.completeTime}}</text>
+            </view>
+          </view>
+        </block>
+        <view class="empty-state" wx:else>
+          <text class="empty-icon">✅</text>
+          <text class="empty-text">暂无已完成任务</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 兑换记录 -->
+    <view class="card">
+      <view class="subtitle">兑换记录</view>
+      <view class="exchange-history">
+        <block wx:if="{{exchangeHistory.length > 0}}">
+          <view class="exchange-item" wx:for="{{exchangeHistory}}" wx:key="id">
+            <view class="exchange-info">
+              <text class="exchange-reward">{{item.rewardName}}</text>
+              <text class="exchange-time">{{formatDate(item.exchangeTime)}}</text>
+            </view>
+            <text class="exchange-fragments">-{{item.fragments}} 碎片</text>
+          </view>
+        </block>
+        <view class="empty-state" wx:else>
+          <text class="empty-icon">🎁</text>
+          <text class="empty-text">暂无兑换记录</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 自定义样式 -->
+  <style>
+    .stats-cards {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 30px;
+    }
+    
+    .stat-card {
+      flex: 1;
+      background-color: var(--surface-color);
+      border-radius: 8px;
+      padding: 20px;
+      margin: 0 5px;
+      text-align: center;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+    
+    .stat-number {
+      font-size: 28px;
+      font-weight: bold;
+      color: var(--primary-color);
+      display: block;
+      margin-bottom: 8px;
+    }
+    
+    .stat-label {
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+    
+    .chart-container {
+      padding: 10px 0;
+    }
+    
+    .bar-chart {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      height: 200px;
+      padding: 0 10px;
+    }
+    
+    .chart-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+    
+    .chart-bar {
+      width: 30px;
+      border-radius: 4px 4px 0 0;
+      margin-bottom: 10px;
+    }
+    
+    .chart-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    
+    .chart-value {
+      position: absolute;
+      bottom: 30px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+    
+    .category-stats {
+      padding: 10px 0;
+    }
+    
+    .category-item {
+      display: flex;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+    
+    .category-name {
+      width: 80px;
+      font-size: 14px;
+      color: var(--text-primary);
+    }
+    
+    .category-bar {
+      flex: 1;
+      height: 20px;
+      background-color: #f0f0f0;
+      border-radius: 10px;
+      margin: 0 10px;
+      overflow: hidden;
+    }
+    
+    .category-progress {
+      height: 100%;
+      transition: width 0.3s ease;
+    }
+    
+    .category-count {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+    
+    .recent-tasks,
+    .exchange-history {
+      padding: 10px 0;
+    }
+    
+    .recent-task-item,
+    .exchange-item {
+      padding: 15px 0;
+      border-bottom: 1px solid #f0f0f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .recent-task-item:last-child,
+    .exchange-item:last-child {
+      border-bottom: none;
+    }
+    
+    .task-info,
+    .exchange-info {
+      flex: 1;
+    }
+    
+    .task-name,
+    .exchange-reward {
+      font-size: 16px;
+      color: var(--text-primary);
+      display: block;
+    }
+    
+    .task-time,
+    .exchange-time {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+      display: block;
+    }
+    
+    .exchange-fragments {
+      font-size: 14px;
+      color: var(--error-color);
+      font-weight: 500;
+    }
+    
+    .total-stats {
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+  </style>
+</view>

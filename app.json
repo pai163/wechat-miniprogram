@@ -1,0 +1,42 @@
+
+{
+  "pages": [
+    "pages/index/index",
+    "pages/reward/reward",
+    "pages/report/report"
+  ],
+  "window": {
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#4CAF50",
+    "navigationBarTitleText": "今天学什么",
+    "navigationBarTextStyle": "white"
+  },
+  "tabBar": {
+    "color": "#999999",
+    "selectedColor": "#4CAF50",
+    "backgroundColor": "#ffffff",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "任务",
+        "iconPath": "images/task.png",
+        "selectedIconPath": "images/task_selected.png"
+      },
+      {
+        "pagePath": "pages/reward/reward",
+        "text": "奖励",
+        "iconPath": "images/reward.png",
+        "selectedIconPath": "images/reward_selected.png"
+      },
+      {
+        "pagePath": "pages/report/report",
+        "text": "学习战报",
+        "iconPath": "images/report.png",
+        "selectedIconPath": "images/report_selected.png"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

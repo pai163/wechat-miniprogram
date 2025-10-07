@@ -1,0 +1,200 @@
+<!-- pages/reward/reward.wxml - 奖励页面 -->
+
+<view class="page-container">
+  <!-- 顶部状态栏 -->
+  <view class="status-bar">
+    <view class="fragments-info">
+      <text>当前碎片: {{currentFragments}}</text>
+    </view>
+    <view class="rolls-info">
+      <text>可投掷次数: {{availableRolls}}</text>
+    </view>
+  </view>
+
+  <!-- 内容区域 -->
+  <view class="content-area">
+    <!-- 奖励骰子区域 -->
+    <view class="card">
+      <view class="subtitle">摇奖励骰子</view>
+      
+      <view class="dice-container">
+        <view class="dice" style="transform: rotateX({{rotateX}}deg) rotateY({{rotateY}}deg);">
+          <view class="dice-face" style="transform: translateZ(75px);">🎁</view>
+          <view class="dice-face" style="transform: rotateY(180deg) translateZ(75px);">🎈</view>
+          <view class="dice-face" style="transform: rotateX(90deg) translateZ(75px);">🎉</view>
+          <view class="dice-face" style="transform: rotateX(-90deg) translateZ(75px);">🎊</view>
+          <view class="dice-face" style="transform: rotateY(-90deg) translateZ(75px);">🎯</view>
+          <view class="dice-face" style="transform: rotateY(90deg) translateZ(75px);">🎀</view>
+        </view>
+      </view>
+
+      <button class="btn btn-primary" bindtap="rollRewardDice" disabled="{{isRolling || availableRolls <= 0}}">
+        {{isRolling ? '摇骰子中...' : '摇奖励骰子'}}
+      </button>
+      <text class="tip-text" wx:if="{{availableRolls <= 0}}">完成更多任务获得投掷机会</text>
+    </view>
+
+    <!-- 奖励结果 -->
+    <view class="card" wx:if="{{lastRewardResult}}">
+      <view class="subtitle">上次奖励结果</view>
+      <view class="reward-result">
+        <text class="reward-icon">{{lastRewardResult.icon}}</text>
+        <text class="reward-text">{{lastRewardResult.text}}</text>
+      </view>
+    </view>
+
+    <!-- 奖励清单 -->
+    <view class="reward-list-section">
+      <view class="subtitle">奖励清单</view>
+      <view class="reward-list">
+        <block wx:if="{{rewardList.length > 0}}">
+          <view class="reward-item" wx:for="{{rewardList}}" wx:key="id">
+            <view class="reward-info">
+              <view class="reward-name">{{item.name}}</view>
+              <view class="reward-cost">需要 {{item.fragments}} 碎片</view>
+            </view>
+            <view class="reward-actions">
+              <button size="mini" bindtap="editReward" data-id="{{item.id}}">编辑</button>
+              <button size="mini" type="warn" bindtap="deleteReward" data-id="{{item.id}}">删除</button>
+              <button size="mini" type="primary" bindtap="exchangeReward" data-id="{{item.id}}" disabled="{{currentFragments < item.fragments}}">
+                兑换
+              </button>
+            </view>
+          </view>
+        </block>
+        <view class="empty-state" wx:else>
+          <text class="empty-icon">🎁</text>
+          <text class="empty-text">暂无奖励</text>
+          <text class="empty-subtext">点击下方按钮添加奖励</text>
+        </view>
+      </view>
+      
+      <!-- 添加奖励按钮 -->
+      <button class="btn btn-secondary" bindtap="showAddRewardDialog">添加奖励</button>
+    </view>
+  </view>
+
+  <!-- 添加/编辑奖励弹窗 -->
+  <view class="dialog-mask" wx:if="{{showRewardDialog}}" bindtap="hideRewardDialog"></view>
+  <view class="dialog" wx:if="{{showRewardDialog}}" catchtap="stopPropagation">
+    <view class="dialog-title">{{editingReward ? '编辑奖励' : '添加奖励'}}</view>
+    <view class="form-group">
+      <text class="form-label">奖励名称</text>
+      <input class="form-input" model:value="{{rewardName}}" placeholder="如：看半小时动画片"/>
+    </view>
+    <view class="form-group">
+      <text class="form-label">所需碎片数</text>
+      <input class="form-input" type="number" model:value="{{rewardFragments}}" placeholder="请输入需要的碎片数量"/>
+    </view>
+    <view class="dialog-buttons">
+      <button class="btn btn-secondary" bindtap="hideRewardDialog">取消</button>
+      <button class="btn btn-primary" bindtap="saveReward">保存</button>
+    </view>
+  </view>
+
+  <!-- 兑换成功弹窗 -->
+  <view class="dialog-mask" wx:if="{{showExchangeSuccess}}" bindtap="hideExchangeSuccess"></view>
+  <view class="success-dialog" wx:if="{{showExchangeSuccess}}" catchtap="stopPropagation">
+    <text class="success-icon">🎉</text>
+    <text class="success-title">兑换成功！</text>
+    <text class="success-text">恭喜获得奖励：{{exchangedRewardName}}</text>
+    <button class="btn btn-primary" bindtap="hideExchangeSuccess">确定</button>
+  </view>
+
+  <!-- 自定义样式 -->
+  <style>
+    .reward-list-section {
+      margin-top: 30px;
+    }
+    
+    .reward-item {
+      padding: 15px;
+      margin-bottom: 10px;
+      background-color: var(--surface-color);
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .reward-info {
+      flex: 1;
+    }
+    
+    .reward-name {
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+    
+    .reward-cost {
+      font-size: 14px;
+      color: var(--accent-color);
+      margin-top: 4px;
+    }
+    
+    .reward-actions {
+      display: flex;
+      align-items: center;
+    }
+    
+    .reward-result {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+    }
+    
+    .reward-icon {
+      font-size: 32px;
+      margin-right: 10px;
+    }
+    
+    .reward-text {
+      font-size: 16px;
+      color: var(--text-primary);
+    }
+    
+    .rolls-info {
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+    
+    .success-dialog {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background-color: white;
+      border-radius: 16px;
+      padding: 30px;
+      width: 80%;
+      max-width: 300px;
+      text-align: center;
+      z-index: 1000;
+    }
+    
+    .success-icon {
+      font-size: 64px;
+      display: block;
+      margin-bottom: 20px;
+    }
+    
+    .success-title {
+      font-size: 20px;
+      font-weight: bold;
+      color: var(--success-color);
+      display: block;
+      margin-bottom: 10px;
+    }
+    
+    .success-text {
+      font-size: 16px;
+      color: var(--text-primary);
+      display: block;
+      margin-bottom: 20px;
+    }
+  </style>
+</view>
